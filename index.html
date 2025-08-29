@@ -1,0 +1,263 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Portfolio — Your Name</title>
+  <meta name="description" content="Interactive portfolio with projects, filters, modal preview, theme toggle, and contact form." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#7dd3fc; --glass: rgba(255,255,255,0.04);
+    }
+    [data-theme="light"]{ --bg:#f8fafc; --card:#ffffff; --muted:#5b6b76; --accent:#0ea5e9; --glass: rgba(0,0,0,0.03); }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; background:linear-gradient(180deg,var(--bg),#071124); color:var(--card);}
+    body{background-color:var(--bg); color:var(--card); -webkit-font-smoothing:antialiased;}
+    .container{max-width:1100px; margin:32px auto; padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:#022; font-weight:800}
+    h1{margin:0;font-size:20px;color:var(--card)}
+    p.lead{margin:4px 0 0;color:var(--muted); font-size:14px}
+    .controls{display:flex;gap:12px;align-items:center}
+    button{background:transparent;border:1px solid var(--glass);padding:8px 12px;border-radius:10px;color:var(--card);cursor:pointer}
+    button.primary{background:linear-gradient(90deg,var(--accent),#60a5fa);border:none;color:#022}
+    .hero{display:grid;grid-template-columns:1fr 320px;gap:24px;margin-top:28px}
+    .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(2,6,23,0.6);color:var(--bg)}
+    .intro h2{margin:0 0 8px;font-size:24px;color:var(--accent)}
+    .skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .chip{padding:6px 10px;border-radius:999px;background:var(--glass);color:var(--card);font-size:13px}
+    .projects{margin-top:22px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
+    .project{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));padding:12px;border-radius:12px;position:relative;overflow:hidden;min-height:140px}
+    .project .meta{font-size:13px;color:var(--muted)}
+    .project h3{margin:8px 0 6px;font-size:16px}
+    .project .actions{display:flex;gap:8px;margin-top:10px}
+    .badge{position:absolute;right:10px;top:10px;background:var(--glass);padding:6px 8px;border-radius:8px;font-size:12px}
+    footer{margin-top:30px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+    .modal{background:var(--card);width:100%;max-width:900px;border-radius:12px;padding:18px;color:var(--bg);}
+    .modal .content{display:grid;grid-template-columns:1fr 320px;gap:14px}
+    .close{position:absolute;right:14px;top:14px;background:transparent;border:none;color:var(--muted);font-size:18px}
+    .hidden{display:none}
+    /* responsive */
+    @media (max-width:900px){.hero{grid-template-columns:1fr} .container{padding:16px}}
+    @media (max-width:480px){.grid{grid-template-columns:1fr} .logo{width:48px;height:48px}}
+    /* little animations */
+    .project{transition:transform .18s ease,box-shadow .18s ease}
+    .project:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(2,6,23,0.5)}
+    /* focus styles for accessibility */
+    :focus{outline:3px solid color-mix(in srgb, var(--accent) 40%, transparent);outline-offset:2px}
+    a{color:inherit;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>YN</div>
+        <div>
+          <h1>Hi — I'm <strong id="owner-name">Your Name</strong></h1>
+          <p class="lead">Front-end developer · Designer · Problem-solver</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="theme-toggle" aria-pressed="false" title="Toggle theme">🌙</button>
+        <a href="#contact" class="primary" id="resume-link" download="YourName_Resume.pdf">Download CV</a>
+      </div>
+    </header><section class="hero">
+  <div class="intro card" role="region" aria-labelledby="about-me">
+    <h2 id="about-me">About me</h2>
+    <p>I build clean, accessible interfaces and delightful micro-interactions. I love turning ideas into code and creating interactive experiences.</p>
+    <div class="skills" aria-hidden>
+      <span class="chip">HTML</span>
+      <span class="chip">CSS</span>
+      <span class="chip">JavaScript</span>
+      <span class="chip">React</span>
+      <span class="chip">UX</span>
+    </div>
+
+    <div class="projects">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:16px 0 0;color:var(--card)">Projects</h3>
+        <div style="font-size:13px;color:var(--muted)">Show: <span id="results-count">0</span></div>
+      </div>
+
+      <div class="filters" role="tablist" aria-label="Project filters">
+        <button class="filter" data-filter="all">All</button>
+        <button class="filter" data-filter="web">Web</button>
+        <button class="filter" data-filter="ui">UI</button>
+        <button class="filter" data-filter="game">Game</button>
+        <button class="filter" data-filter="school">School</button>
+      </div>
+
+      <div class="grid" id="projects-grid" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <aside class="card" aria-labelledby="contact">
+    <h3 id="contact">Contact</h3>
+    <p style="margin-top:6px;color:var(--muted)">Email: <a href="mailto:your.email@example.com">your.email@example.com</a></p>
+    <p style="margin-top:12px;color:var(--muted)">Find me on: <br><a href="#">GitHub</a> · <a href="#">LinkedIn</a></p>
+
+    <form id="contact-form" style="margin-top:16px;display:flex;flex-direction:column;gap:8px" onsubmit="return false">
+      <label class="sr-only" for="msg">Message</label>
+      <textarea id="msg" placeholder="Message (optional)" rows="4" style="padding:8px;border-radius:8px;border:1px solid var(--glass);background:transparent;color:var(--card)"></textarea>
+      <button class="primary" id="contact-send">Send message</button>
+    </form>
+  </aside>
+</section>
+
+<footer>
+  <div>Made with ❤️ — <span id="year"></span></div>
+  <div style="display:flex;gap:12px"><a href="#top">Back to top</a></div>
+</footer>
+
+<!-- Modal preview -->
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal" role="document">
+    <button class="close" aria-label="Close modal" id="modal-close">✕</button>
+    <div class="content">
+      <div>
+        <h3 id="modal-title">Project title</h3>
+        <p id="modal-desc">Full project description goes here.</p>
+        <div style="margin-top:12px"><a id="modal-live" href="#" target="_blank">View live</a> · <a id="modal-code" href="#" target="_blank">Source</a></div>
+      </div>
+      <aside style="padding-left:8px;border-left:1px solid rgba(255,255,255,0.03)">
+        <div style="font-size:13px;color:var(--muted)">Tech</div>
+        <div id="modal-tech" style="margin-top:8px"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+  </div>  <script>
+    // sample project data — replace with your own
+    const projects = [
+      {id:1,title:'Portfolio Website',desc:'A personal portfolio with animations and responsive layout.',tags:['web','ui'],tech:['HTML','CSS','JS'],live:'#',code:'#'},
+      {id:2,title:'Math Game',desc:'A small educational game that helps kids practice math.',tags:['game','school'],tech:['Canvas','JS'],live:'#',code:'#'},
+      {id:3,title:'Dashboard UI',desc:'An admin dashboard built with charts and tables.',tags:['web','ui'],tech:['React','Chart.js'],live:'#',code:'#'},
+      {id:4,title:'School Project: Weather App',desc:'A weather app using free API for forecasts.',tags:['school','web'],tech:['Fetch','HTML'],live:'#',code:'#'},
+      {id:5,title:'Design Mockups',desc:'Figma-to-code UI components and kits.',tags:['ui'],tech:['Figma','CSS'],live:'#',code:'#'}
+    ];
+
+    // render projects
+    const grid = document.getElementById('projects-grid');
+    const resultsCount = document.getElementById('results-count');
+    function render(list){
+      grid.innerHTML='';
+      resultsCount.textContent = list.length;
+      if(!list.length){grid.innerHTML='<div style="color:var(--muted)">No projects found.</div>';return}
+      list.forEach(p=>{
+        const el = document.createElement('article');
+        el.className='project card-item';
+        el.setAttribute('tabindex','0');
+        el.innerHTML = `
+          <div class="badge">${p.tags[0] || 'project'}</div>
+          <div class="meta">ID ${p.id}</div>
+          <h3>${p.title}</h3>
+          <p style="color:var(--muted);font-size:13px">${p.desc}</p>
+          <div class="actions">
+            <button class="open" data-id="${p.id}">Preview</button>
+            <a href="${p.live}" target="_blank"><button>Live</button></a>
+            <a href="${p.code}" target="_blank"><button>Code</button></a>
+          </div>
+        `;
+        grid.appendChild(el);
+      })
+    }
+
+    // initial render
+    render(projects);
+
+    // filter buttons
+    document.querySelectorAll('.filter').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const f = btn.dataset.filter;
+        if(f==='all') render(projects);
+        else render(projects.filter(p=>p.tags.includes(f)));
+      })
+    })
+
+    // modal logic
+    const modal = document.getElementById('modal');
+    function openModal(project){
+      modal.querySelector('#modal-title').textContent = project.title;
+      modal.querySelector('#modal-desc').textContent = project.desc;
+      modal.querySelector('#modal-live').href = project.live;
+      modal.querySelector('#modal-code').href = project.code;
+      modal.querySelector('#modal-tech').textContent = project.tech.join(', ');
+      modal.style.display='flex';
+      modal.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+      // focus trap: focus close button
+      modal.querySelector('#modal-close').focus();
+    }
+    function closeModal(){
+      modal.style.display='none';
+      modal.setAttribute('aria-hidden','true');
+      document.body.style.overflow='';
+    }
+    document.getElementById('modal-close').addEventListener('click',closeModal);
+    modal.addEventListener('click',(e)=>{ if(e.target===modal) closeModal(); });
+
+    // delegate open preview
+    grid.addEventListener('click',e=>{
+      const btn = e.target.closest('button.open');
+      if(!btn) return;
+      const id = Number(btn.dataset.id);
+      const project = projects.find(p=>p.id===id);
+      if(project) openModal(project);
+    });
+    // keyboard accessibility for project cards (enter to preview)
+    grid.addEventListener('keydown',e=>{
+      if(e.key === 'Enter'){
+        const card = e.target.closest('.project');
+        if(!card) return;
+        const idText = card.querySelector('.meta')?.textContent || '';
+        const id = Number(idText.replace(/[^\d]/g,''));
+        const project = projects.find(p=>p.id===id);
+        if(project) openModal(project);
+      }
+    });
+
+    // theme toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    const root = document.documentElement;
+    const saved = localStorage.getItem('theme');
+    if(saved) root.setAttribute('data-theme', saved);
+    themeToggle.addEventListener('click',()=>{
+      const cur = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', cur);
+      localStorage.setItem('theme', cur);
+      themeToggle.textContent = cur === 'light' ? '🌞' : '🌙';
+    });
+
+    // contact form (mailto fallback)
+    document.getElementById('contact-send').addEventListener('click',()=>{
+      const msg = document.getElementById('msg').value.trim();
+      const subject = encodeURIComponent('Portfolio contact from website');
+      const body = encodeURIComponent(msg + '\n\n— Sent from portfolio');
+      window.location.href = `mailto:your.email@example.com?subject=${subject}&body=${body}`;
+    });
+
+    // small housekeeping
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // allow keyboard close of modal
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='Escape') closeModal();
+    });
+
+    // progressive enhancement: allow replacing owner name quickly
+    document.getElementById('owner-name').addEventListener('dblclick',()=>{
+      const newName = prompt('Enter your name');
+      if(newName) document.getElementById('owner-name').textContent = newName;
+    });
+  </script></body>
+</html>
